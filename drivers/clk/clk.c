@@ -3947,7 +3947,15 @@ static void clk_core_reparent_orphans_nolock(void)
 	 * parent.
 	 */
 	hlist_for_each_entry_safe(orphan, tmp2, &clk_orphan_list, child_node) {
-		struct clk_core *parent = __clk_init_parent(orphan);
+		struct clk_core *parent;
+		int ret;
+
+		/* The orphan's provider may have runtime-suspended since probe. */
+		ret = clk_pm_runtime_get(orphan);
+		if (ret)
+			continue;
+
+		parent = __clk_init_parent(orphan);
 
 		/*
 		 * We need to use __clk_set_parent_before() and _after() to
@@ -3975,6 +3983,8 @@ static void clk_core_reparent_orphans_nolock(void)
 			 */
 			orphan->req_rate = orphan->rate;
 		}
+
+		clk_pm_runtime_put(orphan);
 	}
 }
 
