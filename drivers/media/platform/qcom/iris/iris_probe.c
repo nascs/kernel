@@ -61,11 +61,11 @@ static int iris_init_power_domains(struct iris_core *core)
 		.config_clks = dev_pm_opp_config_clks_simple,
 	};
 
-	ret = devm_pm_domain_attach_list(core->dev, &iris_pd_data, &core->pmdomain_tbl);
-	if (ret < 0)
-		return ret;
-
-	ret =  devm_pm_domain_attach_list(core->dev, &iris_opp_pd_data, &core->opp_pmdomain_tbl);
+	/*
+	 * Attaching the GDSCs reads their hardware control mode. Keep the
+	 * parent power domains active before accessing the video registers.
+	 */
+	ret = devm_pm_domain_attach_list(core->dev, &iris_opp_pd_data, &core->opp_pmdomain_tbl);
 	/* backwards compatibility for incomplete ABI SM8250 */
 	if (ret == -ENODEV &&
 	    of_device_is_compatible(core->dev->of_node, "qcom,sm8250-venus")) {
@@ -73,6 +73,10 @@ static int iris_init_power_domains(struct iris_core *core)
 		ret = devm_pm_domain_attach_list(core->dev, &iris_opp_pd_data,
 						 &core->opp_pmdomain_tbl);
 	}
+	if (ret < 0)
+		return ret;
+
+	ret = devm_pm_domain_attach_list(core->dev, &iris_pd_data, &core->pmdomain_tbl);
 	if (ret < 0)
 		return ret;
 
