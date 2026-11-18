@@ -577,6 +577,31 @@
 	};
 };
 
+&i2c18 {
+	pinctrl-0 = <&qup_i2c18_data_clk>;
+	pinctrl-names = "default";
+
+	status = "okay";
+
+	ina226_sata_5v: power-sensor@40 {
+		compatible = "ti,ina226";
+		reg = <0x40>;
+		#io-channel-cells = <1>;
+		label = "sata_5v";
+		shunt-resistor = <10000>;
+		vs-supply = <&vcc_3v3>;
+	};
+
+	ina226_sata_12v: power-sensor@41 {
+		compatible = "ti,ina226";
+		reg = <0x41>;
+		#io-channel-cells = <1>;
+		label = "sata_12v";
+		shunt-resistor = <10000>;
+		vs-supply = <&vcc_3v3>;
+	};
+};
+
 /* QPS615 PCIe Switch */
 &i2c21 {
 	pinctrl-0 = <&qup_i2c21_data_clk>;
