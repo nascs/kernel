@@ -20,6 +20,7 @@
 #include <linux/pcs/pcs-xpcs.h>
 #include <linux/phy.h>
 #include <linux/regmap.h>
+#include <linux/rtnetlink.h>
 #include <linux/stmmac.h>
 #include <linux/types.h>
 #include <linux/units.h>
@@ -1031,12 +1032,16 @@ static void tc956x_dwmac_remove(struct auxiliary_device *adev)
 static void tc956x_dwmac_shutdown(struct auxiliary_device *adev)
 {
 	struct device *dev = &adev->dev;
-	int ret;
+	struct net_device *ndev = dev_get_drvdata(dev);
+	struct stmmac_priv *priv = netdev_priv(ndev);
+	struct tc956x_data *td = priv->plat->bsp_priv;
 
-	ret = stmmac_suspend(dev);
-	if (ret)
-		dev_warn(dev, "failed to suspend MAC during shutdown: %d\n",
-			 ret);
+	/* Drain PHY polling before resetting the MAC and gating its clocks. */
+	rtnl_lock();
+	dev_close(ndev);
+	rtnl_unlock();
+
+	tc956x_mac_disable(td);
 }
 
 static const struct auxiliary_device_id tc956x_dwmac_ids[] = {
