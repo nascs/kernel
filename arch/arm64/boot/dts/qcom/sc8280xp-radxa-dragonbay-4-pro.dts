@@ -503,7 +503,7 @@
 				reg = <2>;
 
 				wlan_usb_ep: endpoint {
-					remote-endpoint = <&usb_hub_m2_ep>;
+					remote-endpoint = <&usb2_m2_bt_ep>;
 				};
 			};
 
@@ -1285,24 +1285,17 @@
 
 &usb_2 {
 	status = "okay";
-	#address-cells = <1>;
-	#size-cells = <0>;
 
-	usb_hub_m2: hub@3 {
-		compatible = "usb1a86,8091";
-		reg = <3>;
-		v5-supply = <&vcc_5v_s>;
+	/* M.2 Bluetooth is wired directly to USB2 HS root port 3. */
+	ports {
+		#address-cells = <1>;
+		#size-cells = <0>;
 
-		ports {
-			#address-cells = <1>;
-			#size-cells = <0>;
+		port@3 {
+			reg = <3>;
 
-			port@2 {
-				reg = <2>;
-
-				usb_hub_m2_ep: endpoint {
-					remote-endpoint = <&wlan_usb_ep>;
-				};
+			usb2_m2_bt_ep: endpoint {
+				remote-endpoint = <&wlan_usb_ep>;
 			};
 		};
 	};
