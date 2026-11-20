@@ -228,6 +228,102 @@
 		regulator-boot-on;
 	};
 
+	/* SATA2 (J2) */
+	sata2_5v: regulator-sata2-5v {
+		compatible = "regulator-fixed";
+		regulator-name = "sata2_5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+
+		gpio = <&tlmm 156 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+
+		pinctrl-0 = <&sata2_power_en>;
+		pinctrl-names = "default";
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	sata2_12v: regulator-sata2-12v {
+		compatible = "regulator-fixed";
+		regulator-name = "sata2_12v";
+		regulator-min-microvolt = <12000000>;
+		regulator-max-microvolt = <12000000>;
+
+		gpio = <&tlmm 156 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	/* SATA3 (J5) */
+	sata3_5v: regulator-sata3-5v {
+		compatible = "regulator-fixed";
+		regulator-name = "sata3_5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+
+		gpio = <&tlmm 157 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+
+		pinctrl-0 = <&sata3_power_en>;
+		pinctrl-names = "default";
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	sata3_12v: regulator-sata3-12v {
+		compatible = "regulator-fixed";
+		regulator-name = "sata3_12v";
+		regulator-min-microvolt = <12000000>;
+		regulator-max-microvolt = <12000000>;
+
+		gpio = <&tlmm 157 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	/* SATA4 (J7) */
+	sata4_5v: regulator-sata4-5v {
+		compatible = "regulator-fixed";
+		regulator-name = "sata4_5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+
+		gpio = <&tlmm 155 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+
+		pinctrl-0 = <&sata4_power_en>;
+		pinctrl-names = "default";
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
+	sata4_12v: regulator-sata4-12v {
+		compatible = "regulator-fixed";
+		regulator-name = "sata4_12v";
+		regulator-min-microvolt = <12000000>;
+		regulator-max-microvolt = <12000000>;
+
+		gpio = <&tlmm 155 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <1000>;
+
+		regulator-always-on;
+		regulator-boot-on;
+	};
+
 	vcc_1v05: regulator-vcc-1v05 {
 		compatible = "regulator-fixed";
 		regulator-name = "vcc_1v05";
@@ -818,6 +914,27 @@
 
 	nvme2_reg_en: nvme2-reg-en-state {
 		pins = "gpio158";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+
+	sata2_power_en: sata2-power-en-state {
+		pins = "gpio156";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+
+	sata3_power_en: sata3-power-en-state {
+		pins = "gpio157";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-disable;
+	};
+
+	sata4_power_en: sata4-power-en-state {
+		pins = "gpio155";
 		function = "gpio";
 		drive-strength = <2>;
 		bias-disable;
