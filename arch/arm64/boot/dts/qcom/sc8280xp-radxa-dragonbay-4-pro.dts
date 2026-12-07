@@ -894,6 +894,35 @@
 };
 
 &tlmm {
+	/* Keep the power-disable input on pin 3 of each SATA connector low. */
+	sata1-pwrdis-hog {
+		gpio-hog;
+		gpios = <86 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "sata1-pwrdis";
+	};
+
+	sata2-pwrdis-hog {
+		gpio-hog;
+		gpios = <85 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "sata2-pwrdis";
+	};
+
+	sata3-pwrdis-hog {
+		gpio-hog;
+		gpios = <53 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "sata3-pwrdis";
+	};
+
+	sata4-pwrdis-hog {
+		gpio-hog;
+		gpios = <52 GPIO_ACTIVE_HIGH>;
+		output-low;
+		line-name = "sata4-pwrdis";
+	};
+
 	backup_button_default: backup-button-default-state {
 		pins = "gpio54";
 		function = "gpio";
