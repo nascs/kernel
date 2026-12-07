@@ -41,6 +41,15 @@ description: |
 
 allOf:
   - $ref: ethernet-phy.yaml#
+  - if:
+      properties:
+        compatible:
+          not:
+            contains:
+              const: ethernet-phy-id7500.94a1
+    then:
+      properties:
+        aeonsemi,activity-led-index: false
 
 select:
   properties:
@@ -69,6 +78,15 @@ properties:
   firmware-name:
     description: specify the name of PHY firmware to load
     maxItems: 1
+
+  aeonsemi,activity-led-index:
+    description:
+      Index of the LED output that indicates transmit and receive activity on
+      an AS22xxx PHY. The other outputs described in the leds node indicate
+      link at any speed.
+    $ref: /schemas/types.yaml#/definitions/uint32
+    maximum: 4
+    default: 0
 
 required:
   - compatible

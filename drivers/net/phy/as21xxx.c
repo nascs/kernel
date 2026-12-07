@@ -1218,7 +1218,8 @@ static int as21xxx_led_set_event(struct phy_device *phydev, u8 index, u16 event)
 	if (index >= AEON_MAX_LEDS)
 		return -EINVAL;
 
-	if (phydev->phy_id == PHY_ID_AS22XXX) {
+	/* Clause 45 PHY IDs are matched per MMD. */
+	if (phydev->drv->phy_id == PHY_ID_AS22XXX) {
 		u16 old = priv->led_events[index];
 
 		priv->led_events[index] = val;
@@ -1276,7 +1277,7 @@ static int as21xxx_led_hw_control_get(struct phy_device *phydev, u8 index,
 	if (index >= AEON_MAX_LEDS)
 		return -EINVAL;
 
-	if (phydev->phy_id == PHY_ID_AS22XXX) {
+	if (phydev->drv->phy_id == PHY_ID_AS22XXX) {
 		val = priv->led_events[index];
 	} else {
 		val = phy_read_mmd(phydev, MDIO_MMD_VEND1, VEND1_LED_REG(index));
@@ -1318,7 +1319,7 @@ static int as21xxx_led_polarity_set(struct phy_device *phydev, int index,
 {
 	struct as21xxx_priv *priv = phydev->priv;
 	bool led_active_low = false;
-	u16 mask, val = 0;
+	u16 mask;
 	u32 mode;
 
 	if (index >= AEON_MAX_LEDS)
@@ -1338,14 +1339,13 @@ static int as21xxx_led_polarity_set(struct phy_device *phydev, int index,
 	}
 
 	mask = VEND1_GLB_CPU_CTRL_LED_POLARITY(index);
-	if (led_active_low)
-		val = VEND1_GLB_CPU_CTRL_LED_POLARITY(index);
 
-	if (phydev->phy_id == PHY_ID_AS22XXX) {
+	if (phydev->drv->phy_id == PHY_ID_AS22XXX) {
 		u16 old = priv->led_polarity;
 		int ret;
 
-		priv->led_polarity = (priv->led_polarity & ~mask) | val;
+		/* AS22xxx firmware uses set bits for active-high LED outputs. */
+		priv->led_polarity = (old & ~mask) | (led_active_low ? 0 : mask);
 		ret = as22xxx_leds_restore(phydev);
 		if (ret)
 			priv->led_polarity = old;
@@ -1354,7 +1354,7 @@ static int as21xxx_led_polarity_set(struct phy_device *phydev, int index,
 
 	return phy_modify_mmd(phydev, MDIO_MMD_VEND1,
 			      VEND1_GLB_REG_CPU_CTRL,
-			      mask, val);
+			      mask, led_active_low ? mask : 0);
 }
 
 static int as21xxx_match_phy_device(struct phy_device *phydev,
@@ -1467,12 +1467,26 @@ static int as22xxx_resume(struct phy_device *phydev)
 static int as22xxx_leds_init(struct phy_device *phydev)
 {
 	struct as21xxx_priv *priv = phydev->priv;
+	struct device_node *np = phydev->mdio.dev.of_node;
 	struct device_node *leds;
+	u32 activity_led = 0;
 	int ret;
 
-	leds = of_get_child_by_name(phydev->mdio.dev.of_node, "leds");
+	leds = of_get_child_by_name(np, "leds");
 	if (!leds)
 		return 0;
+
+	if (of_property_present(np, "aeonsemi,activity-led-index")) {
+		ret = of_property_read_u32(np, "aeonsemi,activity-led-index",
+					   &activity_led);
+		if (ret)
+			goto out;
+		if (activity_led >= AEON_MAX_LEDS) {
+			ret = -EINVAL;
+			goto out;
+		}
+	}
+
 	priv->leds_configured = true;
 
 	for_each_available_child_of_node_scoped(leds, led) {
@@ -1487,11 +1501,8 @@ static int as22xxx_leds_init(struct phy_device *phydev)
 			goto out;
 		}
 
-		/* Firmware leaves the LEDs off. Use LED0 for activity and the
-		 * other outputs for link indication, independent of link speed.
-		 */
-		event = index ? VEND1_LED_REG_A_EVENT_ON_LINK :
-				VEND1_LED_REG_A_EVENT_BLINK_ACT;
+		event = index == activity_led ? VEND1_LED_REG_A_EVENT_BLINK_ACT :
+					       VEND1_LED_REG_A_EVENT_ON_LINK;
 		ret = as21xxx_led_set_event(phydev, index, event);
 		if (ret)
 			goto out;
