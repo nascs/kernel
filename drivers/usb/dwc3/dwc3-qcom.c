@@ -701,6 +701,19 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
 	qcom->dwc.glue_ops = &dwc3_qcom_glue_ops;
 
 	qcom->dwc.dev = dev;
+
+	/*
+	 * Arm system wakeup before probing the core.  The core samples the
+	 * wakeup capability of the glue device during probe and uses it to
+	 * propagate wakeup to the xHCI platform device when the host role is
+	 * initialised.  Host-only controllers set up the host synchronously
+	 * from dwc3_core_probe(), so arming wakeup afterwards leaves them
+	 * without system wakeup and USB devices attached to them unable to
+	 * wake the system.
+	 */
+	wakeup_source = of_property_read_bool(dev->of_node, "wakeup-source");
+	device_init_wakeup(&pdev->dev, wakeup_source);
+
 	probe_data.dwc = &qcom->dwc;
 	probe_data.res = &res;
 	probe_data.ignore_clocks_and_resets = true;
@@ -714,9 +727,6 @@ static int dwc3_qcom_probe(struct platform_device *pdev)
 	ret = dwc3_qcom_interconnect_init(qcom);
 	if (ret)
 		goto remove_core;
-
-	wakeup_source = of_property_read_bool(dev->of_node, "wakeup-source");
-	device_init_wakeup(&pdev->dev, wakeup_source);
 
 	qcom->is_suspended = false;
 
