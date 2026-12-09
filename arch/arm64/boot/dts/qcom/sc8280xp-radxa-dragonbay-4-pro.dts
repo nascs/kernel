@@ -55,6 +55,7 @@
 			function = LED_FUNCTION_DISK;
 			function-enumerator = <1>;
 			gpios = <&tlmm 213 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "disk-activity";
 			default-state = "off";
 		};
 
@@ -63,6 +64,7 @@
 			function = LED_FUNCTION_DISK;
 			function-enumerator = <2>;
 			gpios = <&tlmm 212 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "disk-activity";
 			default-state = "off";
 		};
 
@@ -71,6 +73,7 @@
 			function = LED_FUNCTION_DISK;
 			function-enumerator = <3>;
 			gpios = <&tlmm 202 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "disk-activity";
 			default-state = "off";
 		};
 
@@ -79,6 +82,7 @@
 			function = LED_FUNCTION_DISK;
 			function-enumerator = <4>;
 			gpios = <&tlmm 201 GPIO_ACTIVE_HIGH>;
+			linux,default-trigger = "disk-activity";
 			default-state = "off";
 		};
 	};
