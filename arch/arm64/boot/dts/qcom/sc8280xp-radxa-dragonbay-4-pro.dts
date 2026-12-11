@@ -949,6 +949,124 @@
 	};
 };
 
+&{/thermal-zones} {
+	/*
+	 * No drive-bay thermistor is fitted on this board, so the SSD fan has no
+	 * zone of its own and follows the CPU zones as a proxy.
+	 */
+	cpuss0-thermal {
+		polling-delay = <1000>;
+
+		trips {
+			cpu_fan0_active: cpu-fan-active {
+				temperature = <60000>;
+				hysteresis = <10000>;
+				type = "active";
+			};
+
+			cpu_fan0_mid: cpu-fan-mid {
+				temperature = <70000>;
+				hysteresis = <5000>;
+				type = "active";
+			};
+
+			cpu_fan0_high: cpu-fan-high {
+				temperature = <80000>;
+				hysteresis = <5000>;
+				type = "active";
+			};
+
+			cpu_fan0_max: cpu-fan-max {
+				temperature = <90000>;
+				hysteresis = <5000>;
+				type = "active";
+			};
+		};
+
+		cooling-maps {
+			map-cpu-fan {
+				trip = <&cpu_fan0_active>;
+				cooling-device = <&cpu_fan 4 4>,
+						 <&ssd_fan 4 4>;
+			};
+
+			map-cpu-fan-mid {
+				trip = <&cpu_fan0_mid>;
+				cooling-device = <&cpu_fan 6 6>,
+						 <&ssd_fan 6 6>;
+			};
+
+			map-cpu-fan-high {
+				trip = <&cpu_fan0_high>;
+				cooling-device = <&cpu_fan 8 8>,
+						 <&ssd_fan 8 8>;
+			};
+
+			map-cpu-fan-max {
+				trip = <&cpu_fan0_max>;
+				cooling-device = <&cpu_fan 10 10>,
+						 <&ssd_fan 10 10>;
+			};
+		};
+	};
+
+	cpuss1-thermal {
+		polling-delay = <1000>;
+
+		trips {
+			cpu_fan1_active: cpu-fan-active {
+				temperature = <60000>;
+				hysteresis = <10000>;
+				type = "active";
+			};
+
+			cpu_fan1_mid: cpu-fan-mid {
+				temperature = <70000>;
+				hysteresis = <5000>;
+				type = "active";
+			};
+
+			cpu_fan1_high: cpu-fan-high {
+				temperature = <80000>;
+				hysteresis = <5000>;
+				type = "active";
+			};
+
+			cpu_fan1_max: cpu-fan-max {
+				temperature = <90000>;
+				hysteresis = <5000>;
+				type = "active";
+			};
+		};
+
+		cooling-maps {
+			map-cpu-fan {
+				trip = <&cpu_fan1_active>;
+				cooling-device = <&cpu_fan 4 4>,
+						 <&ssd_fan 4 4>;
+			};
+
+			map-cpu-fan-mid {
+				trip = <&cpu_fan1_mid>;
+				cooling-device = <&cpu_fan 6 6>,
+						 <&ssd_fan 6 6>;
+			};
+
+			map-cpu-fan-high {
+				trip = <&cpu_fan1_high>;
+				cooling-device = <&cpu_fan 8 8>,
+						 <&ssd_fan 8 8>;
+			};
+
+			map-cpu-fan-max {
+				trip = <&cpu_fan1_max>;
+				cooling-device = <&cpu_fan 10 10>,
+						 <&ssd_fan 10 10>;
+			};
+		};
+	};
+};
+
 &tlmm {
 	/* Keep the power-disable input on pin 3 of each SATA connector low. */
 	sata1-pwrdis-hog {
